@@ -34,7 +34,7 @@ export default class Demo2 {
     this.canvas.height = this.simulator.nx;
 
     // Disable smoothing so pixels stay crisp when scaled up via CSS
-    this.ctx.imageSmoothingEnabled = false;
+    this.ctx.imageSmoothingEnabled = true;
 
     // Pre-allocate the pixel buffer (RGBA format: 4 bytes per pixel)
     this.imageData = this.ctx.createImageData(

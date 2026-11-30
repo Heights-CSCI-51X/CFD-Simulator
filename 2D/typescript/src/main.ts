@@ -1,3 +1,6 @@
+import { test } from "vitest";
+import * as hegel from "@hegeldev/hegel";
+import * as gs from "@hegeldev/hegel/generators";
 import Simulator from "./TSSimulator.ts";
 //import Demo from "./TSDemo.ts"
 import Demo2 from "./TSDemo2.ts"
@@ -31,3 +34,4 @@ console.log(my_simulator.nx)
 
   }
 }
+

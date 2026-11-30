@@ -56,15 +56,15 @@ export default class Simulator {
     const u = np.zeros([this.nx, this.ny]);
     const v = np.zeros([this.nx, this.ny]);
 
-    rho.add(0.5);
-    this.p.add(0.5);
+    rho.fill(0.5);
+    this.p.fill(0.5);
 
-    rho.slice('0', ':').fill(0.5);
-    u.slice('0', ':').fill(0.5);
-    this.p.slice('0', ':').fill(0.5);
+    // rho.slice('0', ':').fill(0.5);
+    u.slice('0', ':').fill(.0005);
+    // this.p.slice('0', ':').fill(0.5);
 
-    // rho.slice('-1', ':').add(1.1);
-    // u.slice('-1', ':').add(-0.11);
+    rho.slice('-1', ':').add(1.1);
+    u.slice('-1', ':').fill(-.0005);
     // this.p.slice('-1', ':').add(1.1);
 
     const kineticEnergy = rho
@@ -218,6 +218,8 @@ export default class Simulator {
       .slice(':-1', ':', ':')
       .add(this.f_flux.slice('1:', ':', ':'))
       .multiply(0.5);
+    
+     f_avg.dispose()
 
     const ax_expanded = this.a_x.slice(':', ':', 'newaxis');
     const u_diff_x = this.u_state
@@ -233,6 +235,8 @@ export default class Simulator {
       .add(this.g_flux.slice(':', '1:', ':'))
       .multiply(0.5);
 
+    g_avg.dispose()
+
     const ay_expanded = this.a_y.slice(':', ':', 'newaxis');
     const u_diff_y = this.u_state
       .slice(':', '1:', ':')
@@ -241,6 +245,11 @@ export default class Simulator {
     const flux_at_the_walls_y = g_avg.subtract(
       ay_expanded.multiply(0.5).multiply(u_diff_y)
     );
+
+    ax_expanded.dispose()
+    ay_expanded.dispose()
+    u_diff_x.dispose()
+    u_diff_y.dispose()
 
     const net_flux_x = flux_at_the_walls_x
       .slice('1:', '1:-1', ':')
@@ -251,6 +260,9 @@ export default class Simulator {
       .slice('1:-1', '1:', ':')
       .subtract(flux_at_the_walls_y.slice('1:-1', ':-1', ':'))
       .multiply(this.dt / this.dy);
+    
+    flux_at_the_walls_x.dispose()
+    flux_at_the_walls_y.dispose()
 
     const interior_updated = this.u_state
       .slice('1:-1', '1:-1', ':')
@@ -263,15 +275,11 @@ export default class Simulator {
     np.copyto(this.u_state.slice(':', '0', ':'), this.u_state.slice(':', '1', ':'))
     np.copyto(this.u_state.slice(':', '-1', ':'), this.u_state.slice(':', '-2', ':'))
 
-    ax_expanded.dispose()
-    ay_expanded.dispose()
+
+
+    
     interior_updated.dispose()
-    u_diff_x.dispose()
-    u_diff_y.dispose()
     net_flux_x.dispose()
     net_flux_y.dispose()
-    flux_at_the_walls_x.dispose()
-    flux_at_the_walls_y.dispose()
-    f_avg.dispose()
   }
 }
