@@ -59,13 +59,13 @@ export default class Simulator {
     rho.fill(0.5);
     this.p.fill(0.5);
 
-    // rho.slice('0', ':').fill(0.5);
-    u.slice('0', ':').fill(.0005);
-    // this.p.slice('0', ':').fill(0.5);
+    rho.slice('0', ':').fill(.75);
+    u.slice('0', ':').fill(.5);
+    this.p.slice('0', ':').fill(.75);
 
-    rho.slice('-1', ':').add(1.1);
-    u.slice('-1', ':').fill(-.0005);
-    // this.p.slice('-1', ':').add(1.1);
+    rho.slice('-1', ':').fill(.75);
+    u.slice('-1', ':').fill(-.5);
+    this.p.slice('-1', ':').fill(.75);
 
     const kineticEnergy = rho
       .multiply(0.5)
@@ -218,8 +218,6 @@ export default class Simulator {
       .slice(':-1', ':', ':')
       .add(this.f_flux.slice('1:', ':', ':'))
       .multiply(0.5);
-    
-     f_avg.dispose()
 
     const ax_expanded = this.a_x.slice(':', ':', 'newaxis');
     const u_diff_x = this.u_state
@@ -230,12 +228,12 @@ export default class Simulator {
       ax_expanded.multiply(0.5).multiply(u_diff_x)
     );
 
+    f_avg.dispose()
+
     const g_avg = this.g_flux
       .slice(':', ':-1', ':')
       .add(this.g_flux.slice(':', '1:', ':'))
       .multiply(0.5);
-
-    g_avg.dispose()
 
     const ay_expanded = this.a_y.slice(':', ':', 'newaxis');
     const u_diff_y = this.u_state
@@ -245,6 +243,8 @@ export default class Simulator {
     const flux_at_the_walls_y = g_avg.subtract(
       ay_expanded.multiply(0.5).multiply(u_diff_y)
     );
+
+    g_avg.dispose()
 
     ax_expanded.dispose()
     ay_expanded.dispose()
@@ -270,16 +270,14 @@ export default class Simulator {
 
     np.copyto(this.u_state.slice('1:-1', '1:-1', ':'), interior_updated)
 
+    interior_updated.dispose()
+    net_flux_x.dispose()
+    net_flux_y.dispose()
+
     np.copyto(this.u_state.slice('0', ':', ':'), this.u_state.slice('1', ':', ':'))
     np.copyto(this.u_state.slice('-1', ':', ':'), this.u_state.slice('-2', ':', ':'))
     np.copyto(this.u_state.slice(':', '0', ':'), this.u_state.slice(':', '1', ':'))
     np.copyto(this.u_state.slice(':', '-1', ':'), this.u_state.slice(':', '-2', ':'))
 
-
-
-    
-    interior_updated.dispose()
-    net_flux_x.dispose()
-    net_flux_y.dispose()
   }
 }

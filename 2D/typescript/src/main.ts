@@ -10,7 +10,7 @@ const canvas = document.getElementById("c");
 if (!(canvas instanceof HTMLCanvasElement) || (canvas == null)) {
   console.error("No canvas for you!");
 } else {
-  console.log("Canvas has been located");
+  console.log("Canvas has been located!");
   const ctx = canvas.getContext("2d");
 
   if (!ctx) {
@@ -18,9 +18,9 @@ if (!(canvas instanceof HTMLCanvasElement) || (canvas == null)) {
   } else {
     console.log("Context has been found!")
 
-canvas.width = 20
+canvas.width = 100
 
-canvas.height = 20
+canvas.height = 100
 
 var my_simulator = new Simulator(canvas.width, canvas.height);
 
