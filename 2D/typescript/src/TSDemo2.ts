@@ -28,12 +28,10 @@ export default class Demo2 {
     this.canvas = canvas;
     this.ctx = ctx;
 
-    // Match canvas internal resolution to the grid dimensions.
-    // Note: In NumPy (nx, ny), axis 0 (nx) is height (rows) and axis 1 (ny) is width (cols).
     this.canvas.width = this.simulator.ny;
     this.canvas.height = this.simulator.nx;
 
-    // Disable smoothing so pixels stay crisp when scaled up via CSS
+    
     this.ctx.imageSmoothingEnabled = true;
 
     // Pre-allocate the pixel buffer (RGBA format: 4 bytes per pixel)
@@ -119,13 +117,20 @@ export default class Demo2 {
   public start(): void {
     if (this.isRunning) return;
     this.isRunning = true;
+    const fps = 30;
+    const interval = 1000 / fps;
+    let last = 0;
 
-    const step = () => {
+    function step(this, now): void {
       if (!this.isRunning || this.currentStep >= this.simulator.nt) {
         this.stop();
         return;
       }
 
+      if (now - last >= interval) {
+        last = now;
+        // Expensive logic only runs here
+      }
       this.simulator.optimizedLf();
       this.render();
 
@@ -147,3 +152,13 @@ export default class Demo2 {
     }
   }
 }
+const fps = 30;
+const interval = 1000 / fps;
+let last = 0;
+
+function loop(now) {
+  if (now - last >= interval) {
+    last = now;
+    // Expensive logic only runs here
+  }
+  requestAnimationFrame(loop);
