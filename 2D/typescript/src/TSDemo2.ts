@@ -31,7 +31,7 @@ export default class Demo2 {
     this.canvas.width = this.simulator.ny;
     this.canvas.height = this.simulator.nx;
 
-    
+
     this.ctx.imageSmoothingEnabled = true;
 
     // Pre-allocate the pixel buffer (RGBA format: 4 bytes per pixel)
@@ -117,24 +117,29 @@ export default class Demo2 {
   public start(): void {
     if (this.isRunning) return;
     this.isRunning = true;
+
     const fps = 30;
     const interval = 1000 / fps;
-    let last = 0;
+    let last = performance.now();
 
-    function step(this, now): void {
+    const step = (now: number): void => {
       if (!this.isRunning || this.currentStep >= this.simulator.nt) {
         this.stop();
         return;
       }
 
-      if (now - last >= interval) {
-        last = now;
-        // Expensive logic only runs here
-      }
-      this.simulator.optimizedLf();
-      this.render();
+      const elapsed = now - last;
 
-      this.currentStep++;
+      if (elapsed >= interval) {
+        // Adjust 'last' to account for leftover time and prevent frame drift
+        last = now - (elapsed % interval);
+
+        // Run simulation and rendering strictly at the target FPS
+        this.simulator.optimizedLf();
+        this.render();
+        this.currentStep++;
+      }
+
       this.animationFrameId = requestAnimationFrame(step);
     };
 
@@ -152,13 +157,3 @@ export default class Demo2 {
     }
   }
 }
-const fps = 30;
-const interval = 1000 / fps;
-let last = 0;
-
-function loop(now) {
-  if (now - last >= interval) {
-    last = now;
-    // Expensive logic only runs here
-  }
-  requestAnimationFrame(loop);
