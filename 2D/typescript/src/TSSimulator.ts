@@ -124,6 +124,23 @@ export default class Simulator {
     const g2 = rho.multiply(v.power(2)).add(this.p);
     const g3 = ePlusP.multiply(v);
     this.g_flux = np.stack([g0, g1, g2, g3], -1);
+
+    u.dispose()
+    v.dispose()
+    e.dispose()
+    rho.dispose()
+    rhoU.dispose()
+    rhoV.dispose()
+    rhoUV.dispose()
+    ePlusP.dispose()
+    f0.dispose()
+    f1.dispose()
+    f2.dispose()
+    f3.dispose()
+    g0.dispose()
+    g1.dispose()
+    g2.dispose()
+    g3.dispose()
   }
 
   updateMaxSpeed(): void {
@@ -139,6 +156,13 @@ export default class Simulator {
 
     this.max_speed_x = np.add(np.abs(u), c);
     this.max_speed_y = np.add(np.abs(v), c);
+
+    rho.dispose()
+    u.dispose()
+    v.dispose()
+    pSafe.dispose()
+    rhoSafe.dispose()
+    c.dispose()
   }
   public updateA(): void {
     this.a_x = np.maximum(
@@ -173,6 +197,11 @@ export default class Simulator {
       .divide(rho.add(EPSILON));
 
     this.p = E.subtract(kinetic_energy).multiply(GAMMA - 1);
+
+    rho.dispose()
+    mom_x.dispose()
+    mom_y.dispose()
+    E.dispose()
   }
 
   public updateE(): void {
@@ -200,6 +229,13 @@ export default class Simulator {
       ],
       2
     );
+
+    rho.dispose()
+    u.dispose()
+    v.dispose()
+    internal_e.dispose()
+    kinetic_e.dispose()
+    new_e.dispose()
   }
 
   public update(): void {
