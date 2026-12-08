@@ -1,4 +1,7 @@
+import { configureWasm } from 'numpy-ts';
 import * as np from 'numpy-ts';
+
+configureWasm({ maxMemory: 1 * 1024 * 1024 * 1024 });
 
 // Define constants if not already imported from elsewhere
 const GAMMA = 1.4;
@@ -42,19 +45,19 @@ export default class Simulator {
 
     this.dt = EPSILON
 
-    this.u_state = np.zeros([this.nx, this.ny, 4]);
+    this.u_state = np.zeros([this.nx, this.ny, 4], 'float32');
 
     this.r_start = Math.floor(this.ny / 3);
     this.r_end = 2 * Math.floor(this.ny / 3);
     this.c_start = Math.floor(this.nx / 3);
     this.c_end = 2 * Math.floor(this.nx / 3);
 
-    const rho = np.zeros([this.nx, this.ny]).add(EPSILON);
+    const rho = np.zeros([this.nx, this.ny], 'float32').add(EPSILON);
 
-    this.p = np.zeros([this.nx, this.ny]);
+    this.p = np.zeros([this.nx, this.ny], 'float32');
 
-    const u = np.zeros([this.nx, this.ny]);
-    const v = np.zeros([this.nx, this.ny]);
+    const u = np.zeros([this.nx, this.ny], 'float32');
+    const v = np.zeros([this.nx, this.ny], 'float32');
 
     rho.fill(0.5);
     this.p.fill(0.5);
@@ -82,14 +85,14 @@ export default class Simulator {
     v.dispose()
     e.dispose()
 
-    this.f_flux = np.zeros([this.nx, this.ny, 4]);
-    this.g_flux = np.zeros([this.nx, this.ny, 4]);
+    this.f_flux = np.zeros([this.nx, this.ny, 4], 'float32');
+    this.g_flux = np.zeros([this.nx, this.ny, 4], 'float32');
 
-    this.max_speed_x = np.zeros([this.nx, this.ny]);
-    this.max_speed_y = np.zeros([this.nx, this.ny]);
+    this.max_speed_x = np.zeros([this.nx, this.ny], 'float32');
+    this.max_speed_y = np.zeros([this.nx, this.ny], 'float32');
 
-    this.a_x = np.zeros([this.nx, this.ny]);
-    this.a_y = np.zeros([this.nx, this.ny]);
+    this.a_x = np.zeros([this.nx, this.ny], 'float32');
+    this.a_y = np.zeros([this.nx, this.ny], 'float32');
   }
 
   private setChannel(target: np.NDArray, channel: number, source: np.NDArray): void {
