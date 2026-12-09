@@ -263,7 +263,7 @@ export default class Simulator {
       .multiply(0.5);
 
     const ax_expanded = this.a_x.slice(':', ':', 'newaxis');
-    
+
     const u_diff_x = this.u_state
       .slice('1:', ':', ':')
       .subtract(this.u_state.slice(':-1', ':', ':'));
@@ -290,6 +290,7 @@ export default class Simulator {
     );
 
     g_avg.dispose()
+
 
     ax_expanded.dispose()
     ay_expanded.dispose()
