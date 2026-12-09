@@ -62,13 +62,17 @@ export default class Simulator {
     rho.fill(0.5);
     this.p.fill(0.5);
 
-    rho.slice('0', ':').fill(.75);
-    u.slice('0', ':').fill(.5);
-    this.p.slice('0', ':').fill(.75);
+    this.p.slice('10', '10').fill(10)
+    rho.slice('10', '10').fill(10)
+    u.slice('10', '10').fill(3)
 
-    rho.slice('-1', ':').fill(.75);
-    u.slice('-1', ':').fill(-.5);
-    this.p.slice('-1', ':').fill(.75);
+    // rho.slice('0', ':').fill(.75);
+    // u.slice('0', ':').fill(.5);
+    // this.p.slice('0', ':').fill(.75);
+
+    // rho.slice('-1', ':').fill(.75);
+    // u.slice('-1', ':').fill(-.5);
+    // this.p.slice('-1', ':').fill(.75);
 
     const kineticEnergy = rho
       .multiply(0.5)
@@ -259,6 +263,7 @@ export default class Simulator {
       .multiply(0.5);
 
     const ax_expanded = this.a_x.slice(':', ':', 'newaxis');
+    
     const u_diff_x = this.u_state
       .slice('1:', ':', ':')
       .subtract(this.u_state.slice(':-1', ':', ':'));
@@ -275,6 +280,7 @@ export default class Simulator {
       .multiply(0.5);
 
     const ay_expanded = this.a_y.slice(':', ':', 'newaxis');
+
     const u_diff_y = this.u_state
       .slice(':', '1:', ':')
       .subtract(this.u_state.slice(':', ':-1', ':'));
@@ -307,16 +313,21 @@ export default class Simulator {
       .slice('1:-1', '1:-1', ':')
       .subtract(net_flux_x.add(net_flux_y));
 
-    np.copyto(this.u_state.slice('1:-1', '1:-1', ':'), interior_updated)
+    np.copyto(this.u_state.slice('1:-1', '1:-1', ':'), np.multiply(interior_updated, .9))
 
     interior_updated.dispose()
     net_flux_x.dispose()
     net_flux_y.dispose()
 
-    np.copyto(this.u_state.slice('0', ':', ':'), this.u_state.slice('1', ':', ':'))
-    np.copyto(this.u_state.slice('-1', ':', ':'), this.u_state.slice('-2', ':', ':'))
-    np.copyto(this.u_state.slice(':', '0', ':'), this.u_state.slice(':', '1', ':'))
-    np.copyto(this.u_state.slice(':', '-1', ':'), this.u_state.slice(':', '-2', ':'))
+    var t = np.multiply(this.u_state.slice('1', ':', ':'), .9)
+    np.copyto(this.u_state.slice('0', ':', ':'), t)
+    var t = np.multiply(this.u_state.slice('-2', ':', ':'), .9)
+    np.copyto(this.u_state.slice('-1', ':', ':'), t)
+    var t = np.multiply(this.u_state.slice(':', '1', ':'), .9)
+    np.copyto(this.u_state.slice(':', '0', ':'), t)
+    var t = np.multiply(this.u_state.slice(':', '-2', ':'), .9)
+    np.copyto(this.u_state.slice(':', '-1', ':'), t)
+    t.dispose()
 
   }
 }

@@ -32,7 +32,7 @@ export default class Demo2 {
     this.canvas.height = this.simulator.nx;
 
 
-    this.ctx.imageSmoothingEnabled = true;
+    this.ctx.imageSmoothingEnabled = false;
 
     // Pre-allocate the pixel buffer (RGBA format: 4 bytes per pixel)
     this.imageData = this.ctx.createImageData(
