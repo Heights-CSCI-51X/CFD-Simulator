@@ -18,11 +18,11 @@ if (!(canvas instanceof HTMLCanvasElement) || (canvas == null)) {
   } else {
     console.log("Context has been found!")
 
-canvas.width = 19
+canvas.width = 512
 
-canvas.height = 19
+canvas.height = 512
 
-var my_simulator = new Simulator(canvas.width, canvas.height);
+var my_simulator = new Simulator(512, 512);
 
 //var my_demo1 = new Demo(my_simulator, canvas)
 

@@ -39,15 +39,14 @@ class Simulator():
         u = np.zeros((self.nx, self.ny))
         v = np.zeros((self.nx, self.ny))
         #we will give the system some energy, for it is right and just
-        rho[:, :] = .00000000001
-        u[:, :] = .00000000001
-        self.p[:, :] = .00000000001
-        rho[0, :] = .1
-        u[0, :] = 2
-        self.p[0, :] = .1
-        rho[-1, :] = .1
-        u[-1, :] = -2
-        self.p[-1, :] = .1
+        rho[:, :] = .4
+        self.p[:, :] = .4
+        rho[0, :] = .6
+        u[0, :] = .1
+        self.p[0, :] = .6
+        rho[-1, :] = .6
+        u[-1, :] = -.1
+        self.p[-1, :] = .6
         #e, the total energy in a fluid cell
         e = self.p / (GAMMA - 1) + 1/2 * rho *  (u ** 2 + v ** 2)
         #now we set the values of u_state
@@ -145,10 +144,15 @@ class Simulator():
         self.u_state[1:-1, 1:-1, :] -= (net_flux_x + net_flux_y)
         
         #this adjusts the boundary (which we can't compute normally)
-        self.u_state[0, :, :] = self.u_state[1, :, :]
-        self.u_state[-1, :, :] = self.u_state[-2, :, :]
-        self.u_state[:, 0, :] = self.u_state[:, 1, :]
-        self.u_state[:, -1, :] = self.u_state[:, -2, :]
+        self.u_state[0, :, :] = self.u_state[1, :, :] * -.7
+        self.u_state[-1, :, :] = self.u_state[-2, :, :] * -.7
+        self.u_state[:, 0, :] = self.u_state[:, 1, :] * -.7
+        self.u_state[:, -1, :] = self.u_state[:, -2, :] * -.7
+
+        # self.u_state[0, :, :] = self.u_state[1, :, :] * .9
+        # self.u_state[-1, :, :] = self.u_state[-2, :, :] * .9
+        # self.u_state[:, 0, :] = self.u_state[:, 1, :] * .9
+        # self.u_state[:, -1, :] = self.u_state[:, -2, :] * .9
 
 def main():
     #this is a quick demo to make sure stuff works

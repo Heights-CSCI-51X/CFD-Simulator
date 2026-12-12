@@ -59,12 +59,30 @@ export default class Simulator {
     const u = np.zeros([this.nx, this.ny], 'float32');
     const v = np.zeros([this.nx, this.ny], 'float32');
 
+    // Uniform background state
     rho.fill(0.5);
     this.p.fill(0.5);
 
-    this.p.slice('10', '10').fill(10)
-    rho.slice('10', '10').fill(10)
-    u.slice('10', '10').fill(3)
+    const cx = this.nx / 2;
+    const cy = this.ny / 2;
+    const radius = Math.min(this.nx, this.ny) / 4;
+    const amp = 0.3; // pressure perturbation amplitude
+    for (let i = 0; i < this.nx; i++) {
+      for (let j = 0; j < this.ny; j++) {
+        const di = i - cx;
+        const dj = j - cy;
+        const dist = Math.sqrt(di * di + dj * dj);
+        if (dist < radius) {
+          // Smooth bump: goes to 0 at the edge (cosine taper)
+          const taper = 0.5 * (1 + Math.cos(Math.PI * dist / radius));
+          const pVal = Number(this.p.item(i, j)) + amp * taper;
+          this.p.set([i, j], pVal);
+          rho.set([i, j], rho.item(i, j) + amp * taper * 0.1);
+          u.set([i, j], u.item(i, j) + amp * taper);
+          v.set([i, j], v.item(i, j) + amp * taper);
+        }
+      }
+    }
 
     // rho.slice('0', ':').fill(.75);
     // u.slice('0', ':').fill(.5);
@@ -314,21 +332,16 @@ export default class Simulator {
       .slice('1:-1', '1:-1', ':')
       .subtract(net_flux_x.add(net_flux_y));
 
-    np.copyto(this.u_state.slice('1:-1', '1:-1', ':'), np.multiply(interior_updated, .9))
+    np.copyto(this.u_state.slice('1:-1', '1:-1', ':'), interior_updated)
 
     interior_updated.dispose()
     net_flux_x.dispose()
     net_flux_y.dispose()
 
-    var t = np.multiply(this.u_state.slice('1', ':', ':'), .9)
-    np.copyto(this.u_state.slice('0', ':', ':'), t)
-    var t = np.multiply(this.u_state.slice('-2', ':', ':'), .9)
-    np.copyto(this.u_state.slice('-1', ':', ':'), t)
-    var t = np.multiply(this.u_state.slice(':', '1', ':'), .9)
-    np.copyto(this.u_state.slice(':', '0', ':'), t)
-    var t = np.multiply(this.u_state.slice(':', '-2', ':'), .9)
-    np.copyto(this.u_state.slice(':', '-1', ':'), t)
-    t.dispose()
+    np.copyto(this.u_state.slice('0', ':', ':'), this.u_state.slice('1', ':', ':'))
+    np.copyto(this.u_state.slice('-1', ':', ':'), this.u_state.slice('-2', ':', ':'))
+    np.copyto(this.u_state.slice(':', '0', ':'), this.u_state.slice(':', '1', ':'))
+    np.copyto(this.u_state.slice(':', '-1', ':'), this.u_state.slice(':', '-2', ':'))
 
   }
 }

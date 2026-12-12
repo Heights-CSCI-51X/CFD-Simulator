@@ -28,16 +28,16 @@ export default class Demo2 {
     this.canvas = canvas;
     this.ctx = ctx;
 
-    this.canvas.width = this.simulator.ny;
-    this.canvas.height = this.simulator.nx;
+    this.canvas.width = this.simulator.nx;
+    this.canvas.height = this.simulator.ny;
 
 
-    this.ctx.imageSmoothingEnabled = false;
+    this.ctx.imageSmoothingEnabled = true;
 
     // Pre-allocate the pixel buffer (RGBA format: 4 bytes per pixel)
     this.imageData = this.ctx.createImageData(
-      this.simulator.ny,
-      this.simulator.nx
+      this.simulator.nx,
+      this.simulator.ny
     );
 
     this.initializeSimulation();
