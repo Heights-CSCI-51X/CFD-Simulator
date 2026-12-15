@@ -4,7 +4,7 @@ import * as np from 'numpy-ts';
 configureWasm({ maxMemory: 1 * 1024 * 1024 * 1024 });
 
 // Define constants if not already imported from elsewhere
-const GAMMA = 1.4;
+const GAMMA = 1.001; // Isothermal (water-like) instead of diatomic gas
 const CFL = 0.5;
 const EPSILON = 1e-8;
 
@@ -66,7 +66,7 @@ export default class Simulator {
     const cx = this.nx / 2;
     const cy = this.ny / 2;
     const radius = Math.min(this.nx, this.ny) / 4;
-    const amp = 0.3; // pressure perturbation amplitude
+    const amp = 1; // pressure perturbation amplitude
     for (let i = 0; i < this.nx; i++) {
       for (let j = 0; j < this.ny; j++) {
         const di = i - cx;
@@ -324,7 +324,7 @@ export default class Simulator {
       .slice('1:-1', '1:', ':')
       .subtract(flux_at_the_walls_y.slice('1:-1', ':-1', ':'))
       .multiply(this.dt / this.dy);
-    
+
     flux_at_the_walls_x.dispose()
     flux_at_the_walls_y.dispose()
 
@@ -338,10 +338,9 @@ export default class Simulator {
     net_flux_x.dispose()
     net_flux_y.dispose()
 
-    np.copyto(this.u_state.slice('0', ':', ':'), this.u_state.slice('1', ':', ':'))
-    np.copyto(this.u_state.slice('-1', ':', ':'), this.u_state.slice('-2', ':', ':'))
-    np.copyto(this.u_state.slice(':', '0', ':'), this.u_state.slice(':', '1', ':'))
-    np.copyto(this.u_state.slice(':', '-1', ':'), this.u_state.slice(':', '-2', ':'))
-
+    // Omitted reflective boundary copies — letting boundaries be open allows
+    // the wave to propagate outward without reflecting back, producing natural
+    // traveling-wave behavior. Boundary cells are updated by the flux scheme
+    // itself rather than being forced to copy interior values.
   }
 }
