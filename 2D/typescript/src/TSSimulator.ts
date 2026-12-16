@@ -5,7 +5,7 @@ configureWasm({ maxMemory: 1 * 1024 * 1024 * 1024 });
 
 // Define constants if not already imported from elsewhere
 const GAMMA = 1.8; // Isothermal (water-like) instead of diatomic gas
-const CFL = 0.8;
+const CFL = 0.5;
 const EPSILON = 1e-8;
 
 export default class Simulator {
