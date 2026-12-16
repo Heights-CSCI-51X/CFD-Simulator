@@ -4,8 +4,8 @@ import * as np from 'numpy-ts';
 configureWasm({ maxMemory: 1 * 1024 * 1024 * 1024 });
 
 // Define constants if not already imported from elsewhere
-const GAMMA = 1.001; // Isothermal (water-like) instead of diatomic gas
-const CFL = 0.5;
+const GAMMA = 1.8; // Isothermal (water-like) instead of diatomic gas
+const CFL = 0.8;
 const EPSILON = 1e-8;
 
 export default class Simulator {
@@ -264,12 +264,12 @@ export default class Simulator {
   }
 
   public update(): void {
-    this.updateP();
-    this.updateE();
-    this.updateFlux();
-    this.updateMaxSpeed();
     this.updateA();
+    this.updateMaxSpeed();
     this.updateDt();
+    this.updateFlux();
+    this.updateE();
+    this.updateP();
   }
 
   optimizedLf(): void {
@@ -337,10 +337,5 @@ export default class Simulator {
     interior_updated.dispose()
     net_flux_x.dispose()
     net_flux_y.dispose()
-
-    // Omitted reflective boundary copies — letting boundaries be open allows
-    // the wave to propagate outward without reflecting back, producing natural
-    // traveling-wave behavior. Boundary cells are updated by the flux scheme
-    // itself rather than being forced to copy interior values.
   }
 }
